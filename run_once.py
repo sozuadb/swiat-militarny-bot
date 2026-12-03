@@ -728,6 +728,9 @@ def main():
             if "quotaExceeded" in err_msg or "uploadLimitExceeded" in err_msg or "429" in err_msg:
                 logging.warning(f"Cota/limite de upload atingido em {target_vid}. Encerrando fila com segurança para preservar commits anteriores.")
                 break
+            if "invalid_grant" in err_msg or "RefreshError" in err_msg:
+                logging.error(f"Token OAuth expirado/revogado em {target_vid}. Encerrando fila imediatamente para evitar renderizações perdidas.")
+                raise
             logging.error(f"Falha ao processar {target_vid}: {e}", exc_info=True)
             if idx == len(unprocessed) and idx == 1:
                 raise
